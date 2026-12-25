@@ -8,7 +8,7 @@ const N={
 mh1:{g:'동기',who:'mh',w:26,once:1,c:S=>job(S)&&S.p>=4&&S.p<70,t:'민호가 새 차를 뽑았다',b:'같은 날 입사한 민호가 회사 앞에 새 차를 세웠다. 다섯 해 할부로 달마다 월급의 3분의 1이 나간단다. "너도 하나 뽑아. 어차피 다 갚으면 내 거야."',o:S=>[
  ['태워 달라고만 한다','차는 없다. 통장은 그대로다',null,S=>{mind(S,4);return'창문을 끝까지 내리고 강을 건넜다. 내릴 때 민호가 기름값을 반만 내라고 했다.'}],
  ['다섯 해 동안 낼 돈을 더해 보여 준다','할부 이자, 보험, 기름값까지',null,S=>{put(S,'mhk');xp(S,3);return'종이 한 장이 숫자로 찼다. 다 더하니 민호의 한 해 월급이 넘었다. 민호는 한참 말이 없었다. 차는 이미 뽑은 뒤였다.'}],
- ...(S.car?[]:[['나도 뽑는다','달마다 나갈 돈이 늘어난다',null,S=>{S.car=1;cash(S,-w(S,.1));mind(S,10);return'새 차 냄새는 석 달 갔다. 할부는 쉰일곱 달 남았다.'}]])]},
+ ...(S.car?[]:[['나도 뽑는다','달마다 나갈 돈이 늘어난다',null,S=>{if(G.RE&&G.RE.carP)G.RE.carBuy(S,'sm',1);else{S.car=1;cash(S,-w(S,.1))}mind(S,10);return'새 차 냄새는 석 달 갔다. 할부는 쉰일곱 달 남았다.'}]])]},
 mh2:{g:'동기',who:'mh',sc:'pocha',w:26,once:1,c:S=>aft(S,'mh1',8)&&(S.k12>.12||aft(S,'mh1',30)),t:'민호가 두 배를 벌었단다',b:'신용대출을 받아 주식을 샀는데 넉 달 만에 두 배가 됐다며 화면을 내민다. "월급 모아서 언제 집 사냐. 너도 한도까지 받아."',fact:'빚내서 산 주식의 강제 매도',o:[
  ['나도 한도의 절반을 빌려서 산다','오르면 두 배, 내리면 빚만 남는다',null,S=>{const x=credit(S,Math.max(0,credLimit(S)-S.cl)*.5);if(x<1)return'은행이 빌려주지 않았다. 지나고 보면 은행이 나를 지켜 준 날일지도 모른다.';buy(S,'ks',x);put(S,'mhb');return`${won(x)}원이 10분 만에 들어왔다. 그 돈으로 코스피를 샀다. 이날부터 자다가 깨서 시세를 본다.`}],
  ['내 돈으로만 조금 산다','통장의 10분의 1',null,S=>{const x=buy(S,'ks',S.h.dep*.1);return x>=1?`코스피를 ${won(x)}원어치 샀다. 민호가 "그걸 누구 코에 붙여" 하며 웃었다. 빠져도 잠은 잘 수 있는 돈이다.`:'통장에 살 돈이 없었다. 잔만 부딪치고 왔다.'}],
@@ -207,7 +207,7 @@ Object.assign(L,N);
 for(const k in N)if(/^(mh|sj|hn|hm|jw|pa|sp|kd|so|re)[2-5]$/.test(k)&&N[k].w>0)N[k].w=Math.max(N[k].w,45);
 L.wed.w=S=>S.age>=30?70:40;L.baby.w=S=>S.fam.k.length?26:79;
 // 내 모습: 0 신입 1 대리 2 과장 3 부장 4 이사 5 사장 6 은퇴 7 무너졌을 때
-function face(S){if(S.bankrupt&&S.p-S.bankrupt<18)return 7;if(S.ret||S.age>=62)return 6;if(S.biz)return 5;const a=S.age>=50?3:S.age>=41?2:S.age>=32?1:0;if(!S.job)return S.mind<34?7:a;return Math.max(a,[0,1,2,2,3,4][S.job.rank])}
-const FN=['신입 때','대리 때','과장 때','부장 때','임원 때','사장이 됐을 때','은퇴한 뒤','무너졌을 때'];
+function face(S){if(S.bankrupt&&S.p-S.bankrupt<18)return 7;if(S.fut&&G.PICS&&G.PICS.old){if(S.age>=80)return 9;if(S.age>=70)return 8}if(S.ret||S.age>=62)return 6;if(S.biz)return 5;const a=S.age>=50?3:S.age>=41?2:S.age>=32?1:0;if(!S.job)return S.mind<34?7:a;return Math.max(a,[0,1,2,2,3,4][S.job.rank])}
+const FN=['신입 때','대리 때','과장 때','부장 때','임원 때','사장이 됐을 때','은퇴한 뒤','무너졌을 때','일흔을 넘기고','여든을 넘기고'];
 G.WHO={P,face,FN,mate,name:k=>P[k]?P[k][0]:''};
 })(typeof window!=='undefined'?window:globalThis);

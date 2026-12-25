@@ -27,7 +27,7 @@ Object.assign(GM.L,N);
 const put=(id,af)=>{const i=GM.ORD.indexOf(af);GM.ORD.splice(i<0?GM.ORD.length:i+1,0,id)};
 put('b7','b5');put('h6','b7');put('p10','f2');put('b8','w4');put('l7','l5');put('s9','s5');put('f7','f3');put('h7','h3');put('c4','l1');put('s7','p6');put('f8','p1');put('c2','f6');put('s8','c2');put('c5','f5');put('c1','l6');put('c3','c1');put('c7','c3');put('c6','c7');put('p9','p8');
 // 지금 장에 맞는 과를 먼저 낸다
-const CAT=[[0],[0,1,7],[4],[2,3],[5,1],[6,3],[7,1],[8,7]],due0=GM.due;
-GM.due=S=>{if(S.fw&&!S.day&&S.fw.n<8)for(const id of GM.ORD)if(S.le[id]==null&&CAT[S.fw.n].includes(GM.L[id][0])&&(!GM.L[id][9]||GM.L[id][9](S)))return id;return due0(S)};
+const CAT=[[0],[0,1,7],[4],[2,3],[5,1],[6,3],[7,1],[8,7]],due0=GM.due;GM.CAT=CAT;
+GM.due=S=>{if(S.fw&&!S.day&&S.fw.n<CAT.length)for(const id of GM.ORD)if(S.le[id]==null&&CAT[S.fw.n].includes(GM.L[id][0])&&(!GM.L[id][9]||GM.L[id][9](S)))return id;return due0(S)};
 Object.assign(GM.STUDY,{});
 })(typeof window!=='undefined'?window:globalThis);

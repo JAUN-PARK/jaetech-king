@@ -50,13 +50,14 @@ function newGame(o){const seed=(o.seed>>>0)||1,S={v:4,mode:o.mode||'real',fast:o
  S.home={k:'rent',since:0};S.cl=0;S.mrg=0;S.mg=null;S.fam={w:0,k:[]};S.car=0;S.ins=0;S.cb=.02;S.gam={in:0,out:0,n:0};S.items={wall:'w1',floor:'f1',desk:'desk1',chair:'chair1',store:'store1',art:'',plant:'',lamp:'',rug:'',corner:'',props:[]};S.bag=['w1','f1','desk1','chair1','store1'];S.roomMax=1;S.room=1;S.pn1=0;S.tax=0;S.flow={in:0,out:0,sv:0};
  S.riv={t:{dep:c,sp:0},h:{dep:c,ks:0,ln:0,on:0,pk:1},m:{dep:c,ln:0,has:0}};S.lv={};S.cst={};S.hl={};S.max=c;S.mdd=0;S.shock=0;
  for(const a in A)if(a!=='dep'&&A[a].co==null)S.lv[a]=S.mode==='mix'?1000:(D[A[a].src][J(S)]||null);
-G.BK.init(S);G.CO.init(S);if(G.GM)G.GM.init(S);S.g=o.g||'m';if(G.FLOW)G.FLOW.init(S);rec(S);return S}
-function migrate(S){if(S.v===3){S.v=4;G.BK.init(S,1);G.CO.init(S);if(G.GM)G.GM.init(S)}if(!S.fw&&G.FLOW)G.FLOW.init(S);if(S.fw&&S.p>0)S.fw.d.plan=1;return S}
+G.BK.init(S);G.CO.init(S);if(G.GM)G.GM.init(S);if(G.RE)G.RE.init(S);S.g=o.g||'m';if(G.FLOW)G.FLOW.init(S);rec(S);return S}
+function migrate(S){if(G.RE&&S.v>=3&&!S.re)G.RE.init(S);if(S.v===3){S.v=4;G.BK.init(S,1);G.CO.init(S);if(G.GM)G.GM.init(S)}if(!S.fw&&G.FLOW)G.FLOW.init(S);if(S.fw&&S.p>0)S.fw.d.plan=1;return S}
 // ---------------------------------------------------- 재산
+const RE=()=>G.RE,TX=(S,k,v)=>{if(G.TAX)G.TAX.add(S,k,v)},debt=S=>S.cl+S.mrg+(S.mg?S.mg.bal:0)+(S.re?RE().loan(S):0),US3=a=>a==='sp'||a==='nd'||a==='nv';
 const house=S=>S.home.k==='own'?hprice(S,S.home.t)*(S.home.f||1):0;
 const bizVal=S=>S.biz?Math.max(0,S.biz.put*.4*S.biz.h/60):0;
 function liquid(S){let t=S.td?G.BK.val(S):0;for(const a in S.h)t+=S.h[a];return t}
-function net(S){return liquid(S)+house(S)+(S.home.k==='jeonse'?S.home.dep:0)-(S.mg?S.mg.bal:0)-S.cl-S.mrg+bizVal(S)}
+function net(S){return liquid(S)+house(S)+(S.home.k==='jeonse'?S.home.dep:0)-(S.mg?S.mg.bal:0)-S.cl-S.mrg+bizVal(S)+(S.re?RE().eq(S)+RE().carV(S):0)-(S.hp?S.hp.b:0)}
 const rivNet=S=>({t:S.riv.t.dep+S.riv.t.sp,h:S.riv.h.dep+S.riv.h.ks-S.riv.h.ln,m:S.riv.m.dep+(S.riv.m.has?hprice(S,'md'):0)-S.riv.m.ln});
 function rec(S){const h=S.hist,R=rivNet(S),P=(k,v)=>(h[k]=h[k]||[]).push(Math.round(v));P('me',net(S));P('t',R.t);P('h',R.h);P('m',R.m);const n=net(S);if(n>S.max)S.max=n;if(S.max>0)S.mdd=Math.max(S.mdd,1-n/S.max)}
 const mind=(S,d)=>{S.mind=clamp(S.mind+d,0,100)},rep=(S,d)=>{S.rep=clamp(S.rep+d,0,100)};
@@ -65,19 +66,20 @@ const grade=S=>S.job?S.wg/12*S.job.mult:0;                     // 세전 월급
 const takehome=S=>{const m=S.job?S.job.mult:0,t=m<1?.10:m<1.5?.14:m<2?.18:m<3?.23:.30;return grade(S)*(1-t)};
 function cover(S,need){ // 돈이 모자랄 때: 예금 → 있는 것 팔기 → 신용대출 → 연금 깨기 → 집·전세 정리
  const did=S.h.dep<need?G.BK.need(S,need):[];let t=Math.min(S.h.dep,need);S.h.dep-=t;need-=t;
- for(const a of LIQ){if(need<=.5)break;const v=S.h[a]||0;if(v<=0)continue;let q=Math.min(v,need/(1-A[a].fee));S.cst[a]=(S.cst[a]||0)*(1-q/v);S.h[a]-=q;need-=q*(1-A[a].fee);did.push(A[a].n);if(S.h[a]<1){delete S.h[a];delete S.cst[a]}}
+ for(const a of LIQ){if(need<=.5)break;const v=S.h[a]||0;if(v<=0)continue;let q=Math.min(v,need/(1-A[a].fee));if(US3(a)&&S.tx)S.tx.a.ovs+=q*(1-A[a].fee)-(S.cst[a]||0)*q/v;S.cst[a]=(S.cst[a]||0)*(1-q/v);S.h[a]-=q;need-=q*(1-A[a].fee);did.push(A[a].n);if(S.h[a]<1){delete S.h[a];delete S.cst[a]}}
  if(need>.5){const lim=Math.max(0,credLimit(S)-S.cl),q=Math.min(lim,need);if(q>0){S.cl+=q;need-=q;did.push('신용대출')}}
- if(need>.5&&S.h.pn){const q=Math.min(S.h.pn,need/.835);S.h.pn-=q;need-=q*.835;did.push('연금저축 해지');if(S.h.pn<1)delete S.h.pn}
+ if(need>.5&&S.h.pn){const q=Math.min(S.h.pn,need/.835);S.h.pn-=q;need-=q*.835;TX(S,'pen',q*.165);did.push('연금저축 해지');if(S.h.pn<1)delete S.h.pn}
+ if(need>.5&&S.re&&S.re.length){did.push(...RE().fire(S,need));const q=Math.min(Math.max(0,S.h.dep),need);S.h.dep-=q;need-=q}
  if(need>.5&&S.home.k==='jeonse'){S.h.dep+=S.home.dep;if(S.mg){S.h.dep-=S.mg.bal;S.mg=null}S.home={k:'rent',since:S.p};did.push('전세금 빼기');const q=Math.min(Math.max(0,S.h.dep),need);S.h.dep-=q;need-=q}
  if(need>.5&&S.home.k==='own'){const v=house(S)*.95-(S.mg?S.mg.bal:0);S.mg=null;S.h.dep+=v;S.home={k:'rent',since:S.p};did.push('집 급하게 팔기');const q=Math.min(Math.max(0,S.h.dep),need);S.h.dep-=q;need-=q}
  if(S.h.dep<0){need-=S.h.dep;S.h.dep=0}
  if(need>.5){if(S.bankrupt&&S.p-S.bankrupt<60){S.help=(S.help||0)+need;mind(S,-1.5);if(S.biz)S.biz.h-=5}else{S.broke=(S.broke||0)+need;S.cl+=need}}
- if(did.length){S.forced=did;if(did.some(d=>/신용|연금|전세|집/.test(d)))S.cr=Math.max(300,S.cr-14)}return did}
+ if(did.length){S.forced=did;if(did.some(d=>/신용|연금|전세|집|급하게/.test(d)))S.cr=Math.max(300,S.cr-14)}return did}
 function cash(S,x){if(x>=0)S.h.dep+=x;else cover(S,-x)}
 const credLimit=S=>S.bankrupt&&S.p-S.bankrupt<60?0:Math.round(S.wg*(S.job?S.job.mult:S.biz?.6:.15)*.9*clamp((S.cr-420)/300,.15,1.25));
 // ---------------------------------------------------- 사고팔기
 function buy(S,a,x){x=Math.min(x,S.h.dep);if(x<1||!open(S,a))return 0;if(!(S.h[a]>=1)&&G.THEN)G.THEN.buy(S,a,x);S.h.dep-=x;S.h[a]=(S.h[a]||0)+x*(1-A[a].fee);S.cst[a]=(S.cst[a]||0)+x;S.trade++;if(a==='pn')S.pn1+=x;return x}
-function sell(S,a,x){const v=S.h[a]||0;x=Math.min(x,v);if(x<=0)return 0;S.h[a]=v-x;S.cst[a]=(S.cst[a]||0)*(1-x/v);if(S.h[a]<1){delete S.h[a];delete S.cst[a]}const g=x*(1-A[a].fee)*(a==='pn'?(S.age>=55?.945:.835):1);S.h.dep+=g;S.trade++;if(S.h[a]==null&&G.THEN)G.THEN.sell(S,a,g);return g}
+function sell(S,a,x){const v=S.h[a]||0;x=Math.min(x,v);if(x<=0)return 0;if(S.tx){if(US3(a))S.tx.a.ovs+=x*(1-A[a].fee)-(S.cst[a]||0)*x/v;if(KRST.includes(a)||A[a].co!=null)TX(S,'stk',x*G.TAX.stk(S));if(a==='pn')TX(S,'pen',x*(S.age>=55?.055:.165))}S.h[a]=v-x;S.cst[a]=(S.cst[a]||0)*(1-x/v);if(S.h[a]<1){delete S.h[a];delete S.cst[a]}const g=x*(1-A[a].fee)*(a==='pn'?(S.age>=55?.945:.835):1);S.h.dep+=g;S.trade++;if(S.h[a]==null&&G.THEN)G.THEN.sell(S,a,g);return g}
 const stock=S=>KRST.reduce((t,a)=>t+(S.h[a]||0),0);
 function margin(S,x){ // 빚내서 코스피 사기(+) / 갚기(-)
  if(x>0){x=Math.min(x,Math.max(0,stock(S)-2*S.mrg));if(x<1)return 0;S.mrg+=x;S.h.ks=(S.h.ks||0)+x*.997;S.cst.ks=(S.cst.ks||0)+x;return x}
@@ -88,28 +90,29 @@ const jeonse=(S,t)=>Math.round(hprice(S,t)*.6);
 const rentOf=S=>Math.round(hprice(S,'sm')*.0026*10)/10;
 function moveOut(S){ // 지금 집 정리해서 현금으로
  S.lost=G.BK.moveRisk(S);
- if(S.home.k==='own'){const v=house(S);if(G.THEN)G.THEN.home(S,'sold',S.home.t,v);S.h.dep+=v*.99;if(S.mg)S.h.dep-=S.mg.bal;S.mg=null}
+ if(S.home.k==='own'){const v=house(S);if(G.THEN)G.THEN.home(S,'sold',S.home.t,v);const t=G.TAX?G.TAX.homeTax(S):0;TX(S,'cgt',t);S.h.dep+=v*.99-t;if(S.mg)S.h.dep-=S.mg.bal;S.mg=null;if(S.hp){S.h.dep-=S.hp.b;S.hp=null}}
  if(S.home.k==='jeonse'){S.h.dep+=S.home.dep;if(S.mg)S.h.dep-=S.mg.bal;S.mg=null}
  if(S.h.dep<0){const n=-S.h.dep;S.h.dep=0;cover(S,n)}S.home={k:'rent',since:S.p}}
-const hand=S=>{let c=S.h.dep+(S.td||[]).reduce((t,d)=>t+d.a,0)+(S.sv?S.sv.paid:0);if(S.home.k==='own')c+=house(S)*.99-(S.mg?S.mg.bal:0);if(S.home.k==='jeonse')c+=S.home.dep-(S.mg?S.mg.bal:0);return c};
+const hand=S=>{let c=S.h.dep+(S.td||[]).reduce((t,d)=>t+d.a,0)+(S.sv?S.sv.paid:0);if(S.home.k==='own')c+=house(S)*.99-(G.TAX?G.TAX.homeTax(S):0)-(S.mg?S.mg.bal:0)-(S.hp?S.hp.b:0);if(S.home.k==='jeonse')c+=S.home.dep-(S.mg?S.mg.bal:0);return c};
 function maxLoan(S,k,t,price){if(S.bankrupt&&S.p-S.bankrupt<60)return 0;const inc=(takehome(S)+(S.biz?Math.max(0,S.biz.last||0):0)+spouse(S))*12,r=mortRate(S)/100;const dsr=Math.max(0,inc*.4-S.cl*credRate(S)/100)/(r+.02);return Math.max(0,Math.round(Math.min(price*(k==='own'?ltv(S):.7),dsr)))}
+const buyRate=(S,p)=>(G.TAX?G.TAX.acqRate(S,'home',p):.031)+.004;
 function contract(S,o){ // {k:'jeonse'|'own'|'rent',t,price,loan,fix,ins}
- moveOut(S);if(o.k==='rent')return true;const cost=o.k==='own'?o.price*.035:o.price*.004,need=o.price+cost-o.loan;if(S.h.dep<need)G.BK.need(S,need);if(S.h.dep<need-1)return false;
+ moveOut(S);if(o.k==='rent')return true;const cost=o.k==='own'?o.price*buyRate(S,o.price):o.price*.004,need=o.price+cost-o.loan;if(S.h.dep<need)G.BK.need(S,need);if(S.h.dep<need-1)return false;if(o.k==='own')TX(S,'acq',cost-o.price*.004);
  S.h.dep-=need;S.mg=o.loan>0?{bal:o.loan,rate:mortRate(S)+(o.fix?.4:0),fix:!!o.fix,k:o.k,n:o.k==='own'?360:24,rk:o.k==='own'?(o.rk||'eq'):'bul',p:S.p}:null;S.home={k:o.k,t:o.t,dep:o.k==='jeonse'?o.price:0,since:S.p,ins:!!o.ins,paid:o.price,f:o.l?o.l.f:1,dr:o.l?o.l.dr:0,jr:o.l?o.l.jr:.6,lien:o.l&&o.k==='jeonse'?Math.round(o.l.li*o.price/o.l.jr):0,nm:o.l?o.l.n:''};S.ls=null;mind(S,o.k==='own'?14:6);if(G.THEN)G.THEN.home(S,o.k,o.t,o.k==='own'?o.price:hprice(S,o.t));return true}
 function haggleP(S,cut){if(!cut)return 1;const h=S.hist.hn||[],n=h.length,ch=n>6?h[n-1]/h[n-7]-1:0;return clamp({0:1,3:.72,6:.45,10:.2}[cut]-ch*4,.04,.95)}
-const spouse=S=>S.fam.w===2?S.wg/12*.5*.9:0;
-function living(S){let k=.43+(S.fam.w?.13:0);for(const b of S.fam.k){const a=(S.p-b)/12;k+=a<7?.06:a<19?.10:a<23?.17:0}const mu=S.job?S.job.mult:S.biz?clamp((S.biz.last||0)/(S.wg/12),.7,3):.7;return S.wg/12*k*(.42+.58*mu)*[.84,1,1.22][S.style]*(S.bankrupt&&S.p-S.bankrupt<60?.72:1)+(S.ins?S.wg/12*.035:0)+(S.car?S.wg/12*.05:0)}
+const spouse=S=>S.fam.w===2&&!(S.fut&&S.age>=62)?S.wg/12*.5*.9:0;
+function living(S){let k=.43+(S.fam.w?.13:0);for(const b of S.fam.k){const a=(S.p-b)/12;k+=a<7?.06:a<19?.10:a<23?.17:0}if(S.fut&&S.age>=65)k+=S.age>=80?.09:S.age>=73?.04:-.03;const mu=S.job?S.job.mult:S.biz?clamp((S.biz.last||0)/(S.wg/12),.7,3):.7;return S.wg/12*k*(.42+.58*mu)*[.84,1,1.22][S.style]*(S.bankrupt&&S.p-S.bankrupt<60?.72:1)+(S.ins?S.wg/12*.035:0)+(S.car?(G.RE&&S.cx?RE().carM(S):S.wg/12*.05):0)}
 // ---------------------------------------------------- 한 달
-function step(S){if(S.end)return[];S.p++;const j=J(S),[y,m]=ym(j),C=[],n0=net(S),h0={...S.h},yd=S.yd;let nv=n0,li=0;const T=k=>{if(!yd)return;const x=net(S);yd[k]=(yd[k]||0)+x-nv;nv=x};S.forced=null;
+function step(S){if(S.end)return[];if(S.gate)return[{t:'gate'}];if(G.RE&&!S.re)RE().init(S);S.p++;const j=J(S),[y,m]=ym(j),C=[],n0=net(S),h0={...S.h},yd=S.yd;let nv=n0,li=0;const T=k=>{if(!yd)return;const x=net(S);yd[k]=(yd[k]||0)+x-nv;nv=x};S.forced=null;
  for(const a in A){if(a==='dep'||A[a].co!=null)continue;if(!open(S,a)&&!(S.h[a]>0)){if(S.mode!=="mix")S.lv[a]=D[A[a].src][j];continue}const r=ret(S,a);if(S.h[a])S.h[a]*=r;if(S.mode==='mix')S.lv[a]*=r;else S.lv[a]=D[A[a].src][j];if(S.lv[a]!=null)(S.hl[a]=S.hl[a]||[]).push(+S.lv[a].toPrecision(5))}
- T('inv');const ptx=G.BK.month(S,C,m);T('int');const hr=D.na_h[j]/D.na_h[j-1],sr=D.sl_h[j]/D.sl_h[j-1];S.hn*=hr;S.hs*=sr;S.cpl*=D.cp[j]/D.cp[j-1];(S.hist.hn=S.hist.hn||[]).push(Math.round(S.hn));(S.hist.ks=S.hist.ks||[]).push(+S.lv.ks.toFixed(1));
+ T('inv');const ptx=G.BK.month(S,C,m);T('int');const rv=S.re?RE().val(S):0,hr=D.na_h[j]/D.na_h[j-1],sr=D.sl_h[j]/D.sl_h[j-1];S.hn*=hr;S.hs*=sr;S.cpl*=D.cp[j]/D.cp[j-1];(S.hist.hn=S.hist.hn||[]).push(Math.round(S.hn));(S.hist.ks=S.hist.ks||[]).push(+S.lv.ks.toFixed(1));
  const K=S.hist.ks,k12=K.length>12?K[K.length-1]/K[K.length-13]-1:0,k6=K.length>6?K[K.length-1]/K[K.length-7]-1:0;S.k12=k12;S.k6=k6;S.k1=K.length>1?K[K.length-1]/K[K.length-2]-1:0;
  if(m===1){const g=wageY(y)/wageY(y-1);S.wg*=g;S.wY=g-1;S.age++}
- T('home');G.CO.step(S,C,y,m);if(G.GM)G.GM.post(S,h0);T('inv');if(G.THEN)G.THEN.step(S);
+ if(S.re){RE().index(S);if(yd){const d=RE().val(S)-rv;T('home');yd.home-=d;yd.re=(yd.re||0)+d}RE().wear(S);T('car');RE().step(S,C,y,m);T('re')}else T('home');G.CO.step(S,C,y,m);if(G.GM)G.GM.post(S,h0);T('inv');if(G.THEN)G.THEN.step(S);
  // 빚내서 산 주식
  if(S.mrg>0){S.mrg*=1+mrgRate(S)/1200;const s=stock(S);if(s/S.mrg<1.4){const lost=S.mrg;let v=0;for(const a of KRST)if(S.h[a]){v+=S.h[a]*.99;delete S.h[a];delete S.cst[a]}S.mrg=0;if(v>=lost)S.h.dep+=v-lost;else cover(S,lost-v);mind(S,-25);C.push({t:'call',left:Math.round(Math.max(0,v-lost)),owe:Math.round(lost)})}}T('loan');
  // 들어오고 나가는 돈
- let inn=0,out=living(S)+ptx;
+ let inn=0,out=living(S)+ptx;const rf=S.re?RE().flow(S,m):null;TX(S,'hold',ptx);TX(S,'inc',grade(S)-takehome(S));if(rf){inn+=rf.inn;out+=rf.out+rf.i+rf.tx}if(S.hp){const x=S.hp.m;S.hp.b=S.hp.b*(1+(D.cd[j]+1.1)/1200)+x;inn+=x}
  if(S.job)inn+=takehome(S);inn+=spouse(S);if(S.pens)inn+=S.wg/12*S.pens*(S.age>=62?1:.5);
  if(S.biz)inn+=bizStep(S,C,k12);
  if(S.home.k==='rent')out+=rentOf(S);
@@ -117,7 +120,7 @@ function step(S){if(S.end)return[];S.p++;const j=J(S),[y,m]=ym(j),C=[],n0=net(S)
  if(S.mg){if(!S.mg.fix)S.mg.rate=mortRate(S);const q=G.BK.mpay(S.mg.bal,S.mg.rate,Math.max(1,S.mg.n),S.mg.rk||(S.mg.k==='own'?'pr':'bul')),i=q.i;let pr=0;li+=i;if(S.mg.k==='own'){pr=Math.min(S.mg.bal,q.p);S.mg.n--;S.mg.bal-=pr}out+=i+pr;if(S.mg.bal<1)S.mg=null}
  if(m===2&&S.pn1>0){const lim=S.mode==='mix'?600:y<2014?300:y<2023?400:600,b=Math.min(S.pn1,lim)*.132;S.tax+=b;S.h.dep+=b;S.pn1=0;S.note='연말정산으로 '+won(b)+'원을 돌려받았다'}
  const sv=inn-out;S.flow={in:inn,out,sv};
- const s2=S.sv?G.BK.pay(S,sv,C):sv;if(s2>=0)invest(S,s2);else cover(S,-s2);T('sal');if(yd){yd.sal+=li;yd.loan-=li}
+ const s2=S.sv?G.BK.pay(S,sv,C):sv;if(s2>=0)invest(S,s2);else cover(S,-s2);T('sal');if(yd){yd.sal+=li;yd.loan-=li;if(rf){const q=rf.inn-rf.out-rf.i,t=rf.tx+ptx;yd.sal-=q-t;yd.re=(yd.re||0)+q;yd.tax=(yd.tax||0)-t}}if(rf)G.TAX.first(S,C);if(G.LATE)G.LATE.month(S,C,y,m);
  if(S.forced)C.push({t:'forced',d:S.forced});
  if(S.broke>0){const b=S.broke;S.broke=0;S.bankrupt=S.p;S.cl=0;S.mrg=0;S.cr=350;mind(S,-30);C.push({t:'broke',x:Math.round(b)})}
  // 마음과 평판
@@ -127,16 +130,16 @@ function step(S){if(S.end)return[];S.p++;const j=J(S),[y,m]=ym(j),C=[],n0=net(S)
  // 회사 달력
  if(S.job){const yr=(S.p-S.job.since)/12;if(m===3&&yr>=RYEAR[S.job.rank]&&S.job.rank<5)promo(S,yr,C);if(m===1&&S.p-S.job.neg>=(S.fast?22:11)){S.job.neg=S.p;C.push({t:'nego'})}}
  // 뉴스
- for(const t of(G.TICKS[j]||[]))S.tick={d:t[1],t:t[2],u:t[3],p:S.p};
+ if(!S.fut)for(const t of(G.TICKS[j]||[]))S.tick={d:t[1],t:t[2],u:t[3],p:S.p};
  if(S.qp&&S.p>=S.qp.due){const q=G.NEWS.q[S.qp.i],up=q.r>0,ok=(S.qp.g>0)===up;S.nq[1]++;if(ok){S.nq[0]++;mind(S,2)}C.push({t:'ans',i:S.qp.i,g:S.qp.g,ok});S.qp=null}
- const qi=G.QAT[j];if(qi!=null&&!S.qp){const q=G.NEWS.q[qi],same=S.p+q.h<S.seq.length&&S.seq[S.p+q.h]===j+q.h;if(same&&(!S.fast||S.p-(S.lastQ||-99)>=9||Math.abs(q.r)>.3)){S.lastQ=S.p;C.push({t:'quiz',i:qi})}}
+ const qi=G.QAT[j];if(qi!=null&&!S.qp&&!S.fut){const q=G.NEWS.q[qi],same=S.p+q.h<S.seq.length&&S.seq[S.p+q.h]===j+q.h;if(same&&(!S.fast||S.p-(S.lastQ||-99)>=9||Math.abs(q.r)>.3)){S.lastQ=S.p;C.push({t:'quiz',i:qi})}}
  // 예약된 일, 살면서 생기는 일
  for(const e of S.later.filter(e=>e.p<=S.p))C.push({t:'life',id:e.id,x:e.x});S.later=S.later.filter(e=>e.p>S.p);
  if(!C.length&&S.p>2){const E=G.LIFE.pick(S,j,y,m);if(E)C.push({t:'life',id:E})}
  if(G.FLOW&&S.fw)G.FLOW.month(S);
  T('etc');if(!C.length&&G.THEN){const t=G.THEN.pick(S,m);if(t)C.push(t)}if(G.GM)G.GM.month(S,C,y,m)
  const R=S.job?(S.job.rank>=4?3:S.job.rank>=2?2:1):S.biz?(S.biz.scale>2.2?3:S.biz.scale>1.2?2:1):1;if(R>S.roomMax){S.roomMax=R;S.room=R;C.push({t:'room',r:R})}
- rec(S);S.dn=net(S)-n0;if(S.p>=S.seq.length-1){S.end=1;C.push({t:'end'})}return C}
+ rec(S);S.dn=net(S)-n0;if(S.p>=S.seq.length-1){if(S.day||!G.LATE){S.end=1;C.push({t:'end'})}else if(!S.fut){S.gate=1;C.push({t:'gate'})}else{S.end=1;C.push({t:'last'})}}return C}
 function invest(S,x){let used=0;const P=S.plan;for(const a in P){if(a==='dep'||!P[a]||!open(S,a))continue;const q=x*P[a]/100;S.h[a]=(S.h[a]||0)+q*(1-A[a].fee);S.cst[a]=(S.cst[a]||0)+q;used+=q;if(a==='pn')S.pn1+=q}S.h.dep+=x-used;S.put+=x}
 function promo(S,yr,C){const p=clamp(.34+(S.rep-50)/90+(yr-RYEAR[S.job.rank])*.14+(S.k12<-.25?-.15:0),.04,.95);if(rnd(S)<p){S.job.rank++;S.job.since=S.p;S.job.mult+=RUP[S.job.rank];mind(S,12);C.push({t:'promo',ok:1,r:S.job.rank})}else{mind(S,-7);if(yr-RYEAR[S.job.rank]>=1||!S.fast)C.push({t:'promo',ok:0,r:S.job.rank+1})}}
 // ---------------------------------------------------- 연봉 협상
@@ -152,17 +155,17 @@ function bizStep(S,C,k12){const b=S.biz,B=BIZ[b.k];b.age++;const e=clamp(k12,-.5
 function closeBiz(S,k){const b=S.biz;if(!b)return 0;const v=Math.round(b.put*k);S.biz=null;S.lastBiz=b;if(v)cash(S,v);return v}
 function hire(S,mult,rank){S.job={rank:rank??Math.min(2,(S.wasRank||0)),mult,since:S.p,neg:S.p};S.rep=50}
 // ---------------------------------------------------- 상대 셋
-function rivals(S,k12){const sv=S.wg/12*.34*Math.min(1.9,.9+S.p/190),j=J(S),R=S.riv,dr=1+depRate(S)/1200*.846;
- R.t.dep*=dr;R.t.sp*=ret(S,'sp');if(open(S,'sp')){R.t.sp+=sv*.996}else R.t.dep+=sv;
+function rivals(S,k12){const sv=S.fut&&S.age>=61?-S.wg/12*.2:S.wg/12*.34*Math.min(1.9,.9+Math.min(S.p,S.fut||9999)/190),j=J(S),R=S.riv,dr=1+depRate(S)/1200*.846;
+ R.t.dep*=dr;R.t.sp*=ret(S,'sp');if(sv<0){const x=Math.min(R.t.dep,-sv);R.t.dep-=x;R.t.sp=Math.max(0,R.t.sp-(-sv-x))}else if(open(S,'sp')){R.t.sp+=sv*.996}else R.t.dep+=sv;
  const h=R.h;h.dep*=dr;h.ks*=ret(S,'ks');h.ln*=1+credRate(S)/1200;const K=S.hist.ks,n=K.length,k3=n>4?K[n-1]/K[n-4]-1:0;
- if(h.on){h.ks+=sv;h.pk=Math.max(h.pk,K[n-1]);if(K[n-1]/h.pk<.86||h.ks<h.ln*1.4){h.dep+=h.ks*.997-h.ln;h.ks=0;h.ln=0;h.on=0;if(h.dep<0)h.dep=0}}else{h.dep+=sv;if(k3>.12){h.ln=h.dep*.5;h.ks=(h.dep+h.ln)*.997;h.dep=0;h.on=1;h.pk=K[n-1]}}
+ if(sv<0&&h.on){h.ks=Math.max(0,h.ks+sv)}else if(sv<0){h.dep=Math.max(0,h.dep+sv)}else if(h.on){h.ks+=sv;h.pk=Math.max(h.pk,K[n-1]);if(K[n-1]/h.pk<.86||h.ks<h.ln*1.4){h.dep+=h.ks*.997-h.ln;h.ks=0;h.ln=0;h.on=0;if(h.dep<0)h.dep=0}}else{h.dep+=sv;if(k3>.12){h.ln=h.dep*.5;h.ks=(h.dep+h.ln)*.997;h.dep=0;h.on=1;h.pk=K[n-1]}}
  const o=R.m;o.dep*=dr;let s=sv;if(o.has){s+=rentOf(S);const i=o.ln*mortRate(S)/1200,pr=Math.min(o.ln,o.ln/240);o.ln-=pr;s-=i+pr}o.dep+=s;if(o.dep<0){o.ln-=o.dep;o.dep=0}if(!o.has&&o.dep>hprice(S,'md')*.44){const pz=hprice(S,'md');o.ln=pz*1.035-o.dep*.95;o.dep*=.05;o.has=1}}
 // ---------------------------------------------------- 도박
-function lotto(S,n){const price=(S.mode!=='mix'&&J(S)<ix(2004,8)?.2:.1),c=n*price;if(S.h.dep<c)return null;S.h.dep-=c;let win=0,top=0;for(let i=0;i<n;i++){const x=rnd(S)*8145060;if(x<1){win+=200000;top=Math.max(top,1)}else if(x<7){win+=5000;top=Math.max(top,2)||2}else if(x<235){win+=150;top=top||3}else if(x<11350){win+=5;top=top||4}else if(x<192350){win+=.5;top=top||5}}S.h.dep+=win;S.gam.in+=c;S.gam.out+=win;S.gam.n+=n;return{c,win,top}}
+function lotto(S,n){const price=(S.mode!=='mix'&&J(S)<ix(2004,8)?.2:.1),c=n*price;if(S.h.dep<c)return null;S.h.dep-=c;let win=0,top=0;for(let i=0;i<n;i++){const x=rnd(S)*8145060;if(x<1){win+=200000;top=Math.max(top,1)}else if(x<7){win+=5000;top=Math.max(top,2)||2}else if(x<235){win+=150;top=top||3}else if(x<11350){win+=5;top=top||4}else if(x<192350){win+=.5;top=top||5}}{const t=!G.TAX?0:top===1?Math.min(win,3e4)*.22+Math.max(0,win-3e4)*.33:top===2||(top===3&&S.mode!=='mix'&&J(S)<ix(2023,1))?win*.22:0;TX(S,'luck',t);win-=t}S.h.dep+=win;S.gam.in+=c;S.gam.out+=win;S.gam.n+=n;return{c,win,top}}
 function wheel(S,x){x=Math.min(x,S.h.dep);if(x<1)return null;const n=Math.floor(rnd(S)*37),red=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36].includes(n);S.h.dep+=red?x:-x;S.gam.in+=x;S.gam.out+=red?2*x:0;S.gam.n++;mind(S,red?1:-1.5);return{n,red,x}}
 // ---------------------------------------------------- 글자
 function won(v){const s=v<0?'−':'';v=Math.abs(v);if(v>=10)v=Math.round(v);if(v>=10000){const e=Math.floor(v/10000),r=Math.round(v-e*10000);return s+e.toLocaleString()+'억'+(r>0&&e<100?' '+r.toLocaleString()+'만':'')}if(v<10&&v>0)return s+(Math.round(v*10)/10)+'만';return s+Math.round(v).toLocaleString()+'만'}
-function when(S,p){const[y,m]=ym(S.seq[p??S.p]);return S.mode==='mix'?{y:Math.floor(((p??S.p)-1)/12)+1+'년째',m}:{y:y+'년',m}}
+function when(S,p){p=p??S.p;const[y,m]=ym(S.seq[p]);if(S.fut&&S.m0==='real')return p<=S.fut?{y:y+'년',m}:{y:2026+Math.ceil((p-S.fut)/12)+'년',m};return S.mode==='mix'?{y:Math.floor(((p??S.p)-1)/12)+1+'년째',m}:{y:y+'년',m}}
 G.TICKS={};for(const t of G.NEWS.t)(G.TICKS[t[0]]=G.TICKS[t[0]]||[]).push(t);G.QAT={};G.NEWS.q.forEach((q,i)=>{const[a,b]=q.ym.split('-').map(Number);G.QAT[ix(a,b)]=i});
-G.E={HYP,migrate,D,N,A,OPEN,HOUSE,RANK,BIZ,RYEAR,RCAP,LIQ,KRST,ym,ix,J,rnd,pick,ret,open,newGame,step,net,house,liquid,rivNet,buy,sell,margin,credit,credLimit,stock,cover,cash,mind,rep,w,takehome,grade,living,rentOf,spouse,hprice,jeonse,moveOut,hand,maxLoan,contract,haggleP,depRate,mortRate,credRate,mrgRate,ltv,negoOpen,negoP,negoTry,negoEnd,startBiz,closeBiz,hire,lotto,wheel,won,when,clamp,bizVal}
+G.E={debt,buyRate,HYP,migrate,D,N,A,OPEN,HOUSE,RANK,BIZ,RYEAR,RCAP,LIQ,KRST,ym,ix,J,rnd,pick,ret,open,newGame,step,net,house,liquid,rivNet,buy,sell,margin,credit,credLimit,stock,cover,cash,mind,rep,w,takehome,grade,living,rentOf,spouse,hprice,jeonse,moveOut,hand,maxLoan,contract,haggleP,depRate,mortRate,credRate,mrgRate,ltv,negoOpen,negoP,negoTry,negoEnd,startBiz,closeBiz,hire,lotto,wheel,won,when,clamp,bizVal}
 })(typeof window!=='undefined'?window:globalThis);

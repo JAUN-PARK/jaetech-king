@@ -123,9 +123,9 @@ guarantee:{g:'친구',w:12,c:S=>S.p>10&&in_(S,[1988,1],[2012,4]),cool:70,t:'친�
 guarhit:{g:'친구',w:0,c:()=>0,t:'은행에서 등기가 왔다',b:'친구가 사라졌다. 도장을 찍은 사람이 대신 갚아야 한다고 적혀 있다.',o:[
  ['갚는다','다른 길이 없다',null,(S,k,x)=>{cash(S,-(x||w(S,.9)));mind(S,-22);return`${won(x||w(S,.9))}원을 물어냈다. 친구 번호는 없는 번호가 됐다.`}],
  ['은행과 나눠 갚기로 한다','조금 깎아 달라고 사정한다',S=>.45,(S,k,x)=>{x=x||w(S,.9);const v=k?x*.65:x*1.05;cash(S,-v);mind(S,-16);return k?`담당자가 이자를 빼 주었다. ${won(v)}원으로 끝났다.`:`사정만 듣고 끝이었다. 연체 이자까지 ${won(v)}원.`}]]},
-car:{g:'나',w:9,c:S=>!S.car&&S.p>20,cool:40,t:'차를 살까',b:'주말마다 버스를 갈아타는 것도 지친다. 매장 직원이 "할부면 한 달에 얼마 안 해요"라고 한다.',o:[
- ['새 차를 산다','타는 순간 값이 내린다',null,S=>{cash(S,-w(S,.65));S.car=1;mind(S,14);return'새 차 냄새가 석 달 갔다. 보험료와 기름값은 매달 간다.'}],
- ['중고차를 산다','굴러가면 된다',S=>.8,(S,k)=>{cash(S,-w(S,.22));S.car=1;mind(S,k?9:-4);if(!k)cash(S,-w(S,.06));return k?'십만 킬로미터를 탄 차인데 아직 조용하다.':'한 달 만에 길에서 멈췄다. 수리비가 더 들었다.'}],
+car:{g:'나',w:9,c:S=>!S.car&&S.p>20,cool:40,t:'차를 살까',b:'주말마다 버스를 갈아타는 것도 지친다. 매장 직원이 "할부면 한 달에 얼마 안 해요"라고 한다.',o:S=>[
+ ['새 차를 산다',G.RE?`준중형차 ${won(G.RE.carP(S,'sm'))}원. 타는 순간 값이 내린다`:'타는 순간 값이 내린다',null,S=>{if(G.RE)G.RE.carBuy(S,'sm');else{cash(S,-w(S,.65));S.car=1}mind(S,14);return'새 차 냄새가 석 달 갔다. 보험료와 기름값은 매달 간다.'},G.RE?G.RE.carP(S,'sm')*1.07:0],
+ ['중고차를 산다',G.RE?`${won(G.RE.carP(S,'used'))}원. 굴러가면 된다`:'굴러가면 된다',S=>.8,(S,k)=>{if(G.RE)G.RE.carBuy(S,'used');else{cash(S,-w(S,.22));S.car=1}mind(S,k?9:-4);if(!k)cash(S,-w(S,.06));return k?'십만 킬로미터를 탄 차인데 아직 조용하다.':'한 달 만에 길에서 멈췄다. 수리비가 더 들었다.'}],
  ['안 산다','그 돈으로 다른 걸 산다',null,S=>'걸어 다니니 배가 들어갔다.']]},
 inherit:{g:'가족',w:2,once:1,c:S=>S.age>=44,t:'고향 땅이 팔렸다',b:'도로가 난다고 한다. 형제들과 나눠도 적지 않은 돈이다.',o:[['받는다','생각지 못한 돈',null,S=>{const x=w(S,1.1);cash(S,x);mind(S,6);return`${won(x)}원이 들어왔다. 이 돈을 어떻게 하느냐가 다음 이야기다.`}]]},
 // ================================================= 유혹과 함정
@@ -175,7 +175,7 @@ G.LIFE={L,h:{R,yr,in_,job,rk,later,pr,pay,raise,quit,bizOpts},
   if(must)return must;if(S.p-(S.lastE||0)<3||rnd(S)>P||!L2.length)return null;let t=L2.reduce((a,b)=>a+b[1],0),r=rnd(S)*t;for(const[id,k]of L2){r-=k;if(r<=0)return id}return null},
  view(S,c){const e=L[c.id];return{id:c.id,who:val(e.who,S,c.x)||'',sc:val(e.sc,S,c.x)||'',g:e.g,t:val(e.t,S,c.x),b:val(e.b,S,c.x),fact:val(e.fact,S,c.x),o:val(e.o,S,c.x).map(o=>({l:o[0],s:o[1],p:o[2]?clamp(o[2](S),.02,.98):null,no:o[4]&&reach(S)<o[4]?'돈이 모자란다':''}))}},
  run(S,c,i){const e=L[c.id],T=val(e.t,S,c.x),o=val(e.o,S,c.x)[i],b={n:E.net(S),m:S.mind,r:S.rep,g:S.job?S.job.mult:0};S.ev[c.id]=S.p;S.lastE=S.p;const wh=val(e.who,S,c.x);if(wh&&S.met)S.met[wh]=[((S.met[wh]||[0])[0])+1,S.p,T];const p=o[2]?clamp(o[2](S),.02,.98):null,ok=p==null?true:rnd(S)<p,t=o[3](S,ok,c.x);S.log.push([S.p,T,o[0]]);if(S.yd)S.yd.life=(S.yd.life||0)+E.net(S)-b.n;
-  if(c.id==='car'&&G.THEN)G.THEN.add(S,{k:'car',a:E.open(S,'sp')?'sp':'ks',v:w(S,i===1?.22:.65),c:i<2?1:0});
+  if(c.id==='car'&&G.THEN)G.THEN.add(S,{k:'car',a:E.open(S,'sp')?'sp':'ks',v:i<2&&S.cx?S.cx.p0:w(S,i===1?.22:.65),c:i<2?1:0});
   if(S.broke>0){const q=S.broke;S.broke=0;S.bankrupt=S.p;S.cl=0;S.mrg=0;mind(S,-20);return{t,ok,p,d:delta(S,b),broke:Math.round(q)}}return{t,ok,p,d:delta(S,b)}}};
 const delta=(S,b)=>({n:Math.round(E.net(S)-b.n),m:Math.round(S.mind-b.m),r:Math.round(S.rep-b.r),g:S.job&&b.g?S.job.mult/b.g-1:0});
 })(typeof window!=='undefined'?window:globalThis);

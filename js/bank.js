@@ -12,15 +12,15 @@ function brk(S,k){if(k==='sv'){const v=S.sv;if(!v)return 0;const g=v.paid+v.i*.3
 function need(S,x){const o=[];while(S.h.dep<x&&S.td.length){brk(S,S.td.reduce((b,d,k)=>d.i<S.td[b].i?k:b,0));o.push('정기예금')}if(S.h.dep<x&&S.sv){brk(S,'sv');o.push('적금')}return o}
 function month(S,C,m){const b=S.h.dep*rate(S)/1200*TAX;S.h.dep+=b;let g=b;
  for(let k=S.td.length-1;k>=0;k--){const d=S.td[k];d.i+=d.a*d.r/1200;if(S.p-d.p>=d.n){S.tdm=(S.tdm||0)+1;const w=d.a+d.i*TAX;g+=d.i*TAX;if(d.auto){d.a=w;d.r=tdRate(S,d.n);d.i=0;d.p=S.p;S.note=`정기예금을 다시 맡겼다. 이자가 붙어 ${won(w)}원, 새 금리 ${d.r.toFixed(1)}%`}else{S.h.dep+=w;S.td.splice(k,1);S.note=`정기예금 만기. ${won(w)}원이 통장에 들어왔다`}}}
- S.intr+=g;S.cr=clamp(S.cr+(S.cl>0||S.mg?.9:.45)-(S.cl>0&&S.cl>E.credLimit(S)*.7?1.6:0)-(S.cr>900?.5:0),300,985);
+ S.intr+=g;if(G.TAX&&S.tx)G.TAX.add(S,'int',g/TAX*.154);S.cr=clamp(S.cr+(S.cl>0||S.mg?.9:.45)-(S.cl>0&&S.cl>E.credLimit(S)*.7?1.6:0)-(S.cr>900?.5:0),300,985);
  if(S.home.k==='own'){S.home.f=clamp((S.home.f||1)*(1+(S.home.dr||0)),.6,1.8);if(m===7||m===9){const t=E.house(S)*.0008;S.ptax=t;return t}}return 0}
 function pay(S,sv,C){const v=S.sv;if(!v)return sv;if(sv<v.m&&S.h.dep<v.m-sv){v.miss++;if(v.miss>2){brk(S,'sv');S.note='세 번 못 부어 적금이 깨졌다. 이자는 거의 없다'}return sv}
  v.k++;v.paid+=v.m;v.i+=v.paid*v.r/1200;S.put+=0;sv-=v.m;if(v.k>=v.n){S.tdm=(S.tdm||0)+1;const w=v.paid+v.i*TAX;S.h.dep+=w;S.sv=null;S.intr+=v.i*TAX;C.push({t:'mat',a:Math.round(v.paid),i:Math.round(v.i*TAX*10)/10,m:v.m,n:v.n,r:v.r})}return sv}
 // ---------------------------------------------------- 대출: 갚는 방법 셋
 function mpay(bal,r,n,k){const i=bal*r/1200;if(k==='bul'||n<1)return{i,p:0};if(k==='pr')return{i,p:bal/n};const q=r/1200;return{i,p:q<1e-6?bal/n:bal*q/(1-Math.pow(1+q,-n))-i}}
 function total(bal,r,n,k){let b=bal,t=0,f=0,l=0;for(let m=0;m<n;m++){const x=mpay(b,r,n-m,k);t+=x.i;if(!m)f=x.i+x.p;l=x.i+x.p;b-=x.p}return{int:t,first:f,last:k==='bul'?bal+l:l}}
-const inc=S=>E.takehome(S)+E.spouse(S)+(S.biz?Math.max(0,S.biz.last||0):0);
-const dsr=S=>{const y=inc(S)*12;let p=S.cl*E.credRate(S)/100+(S.cl>0&&S.clk.k!=='bul'?mpay(S.cl,E.credRate(S),S.clk.n,S.clk.k).p*12:0)+S.mrg*E.mrgRate(S)/100;if(S.mg){const x=mpay(S.mg.bal,S.mg.rate,S.mg.n,S.mg.rk||(S.mg.k==='own'?'pr':'bul'));p+=(x.i+x.p)*12}return y>0?p/y:p>0?9.99:0};
+const inc=S=>E.takehome(S)+E.spouse(S)+(S.biz?Math.max(0,S.biz.last||0):0)+(S.re?Math.max(0,G.RE.rent(S)):0)+(S.pens?S.wg/12*S.pens:0);
+const dsr=S=>{const y=inc(S)*12;let p=S.cl*E.credRate(S)/100+(S.cl>0&&S.clk.k!=='bul'?mpay(S.cl,E.credRate(S),S.clk.n,S.clk.k).p*12:0)+S.mrg*E.mrgRate(S)/100;if(S.mg){const x=mpay(S.mg.bal,S.mg.rate,S.mg.n,S.mg.rk||(S.mg.k==='own'?'pr':'bul'));p+=(x.i+x.p)*12}if(S.re)p+=G.RE.loan(S)*G.RE.rate(S)/100;return y>0?p/y:p>0?9.99:0};
 function askCut(S){S.rcp=S.p;const p=clamp(.2+(S.cr-(S.clcr||690))/160+(S.job&&S.job.since>(S.clp||0)?.25:0),.08,.85),ok=rnd(S)<p;let x=0;if(ok){x=.3+Math.round(rnd(S)*4)/10;S.rc+=x;S.clcr=S.cr}return{ok,x,p}}
 // ---------------------------------------------------- 집 보러 가기: 매물 셋
 const AREA={sm:['다람쥐마을','솔밭','버들','참새골'],md:['푸른숲','한들','별빛','호숫가'],sl:['남산아래','강바람','느티나무','언덕위']};

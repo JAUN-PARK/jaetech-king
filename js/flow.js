@@ -1,4 +1,4 @@
-// 인생 여덟 장: 장마다 안내하는 사람, 할 일 넷, 마무리 시험이 있다. 셋을 마치면 시험을 볼 수 있고, 별은 셋까지.
+// 인생 여덟 장(아홉째와 열째 장은 late.js가 붙인다): 장마다 안내하는 사람, 할 일 넷, 마무리 시험이 있다. 셋을 마치면 시험을 볼 수 있고, 별은 셋까지.
 (function(G){'use strict';
 const E=G.E,A=E.A,BK=G.BK,GM=G.GM,won=E.won,FUND=['sp','nd','ks','kq','pn'],US=['sp','nd','nv','pn'],isCo=a=>A[a]&&A[a].co!=null;
 const buf=S=>S.h.dep+(S.td||[]).reduce((t,d)=>t+d.a,0),months=S=>buf(S)/Math.max(1,E.living(S)),pct=(a,b)=>`${Math.max(0,Math.floor(Math.min(1,a/b)*100))}%`;
@@ -36,13 +36,13 @@ const CH=[
  e:'서 사장이 악수를 청한다. 손이 거칠다. "이제 돈이 너를 따라다닐 거야. 너는 할 일을 따라다녀."',
  q:[['회사 열 곳에 똑같이 나눠 담았다. 한 곳이 하루아침에 사라지면 내 돈은?',['10% 줄어든다','절반이 된다','모두 사라진다'],0,'아프지만 다시 일어설 수 있다. 한 곳에 다 담았다면 끝이다.'],['내 돈 1,000만원에 1,000만원을 빌려 주식을 샀다. 30% 빠지면 내 돈은 얼마 남을까?',['700만원','400만원','0원'],1,'2,000만원이 1,400만원이 됐고 빚은 1,000만원이다. 내 돈은 60%를 잃었다.'],['가게 매출에 손님이 낸 부가세가 섞여 있다. 이 돈은?',['번 돈이니 써도 된다','나중에 나라에 낼 돈이니 따로 둔다'],1,'잠깐 맡아 둔 돈이다. 다 쓰고 나면 세금 내는 달에 통장이 비어 있다.']]},
 {n:'일하지 않아도 되는 날',who:'han2',t:'은퇴한 한 선배가 마루에서 차를 따른다. "돈이 많아서 그만둔 게 아니야. 한 해에 얼마 쓰는지 알아서 그만둔 거지."',
- m:[['x25','한 해 생활비의 25배 모으기','go:log',S=>E.liquid(S)>=E.living(S)*300,S=>`${(E.liquid(S)/Math.max(1,E.living(S)*12)).toFixed(1)}배 (집은 빼고)`],['debt0','빚 하나 없이 서기','go:debt',S=>S.fw.c.nodebt>=6,S=>S.cl+S.mrg+(S.mg?S.mg.bal:0)<1?`${S.fw.c.nodebt}달째`:won(S.cl+S.mrg+(S.mg?S.mg.bal:0))+'원 남음'],['pn','연금저축에 평균 연봉 반 해치 모으기','go:as:pn',S=>(S.h.pn||0)>=S.wg*.5,S=>pct(S.h.pn||0,S.wg*.5)],['r45','교과서 마흔다섯 과 맞히기','go:book',S=>GM.right(S)>=45,S=>`${GM.right(S)}과`]],
+ m:[['x25','한 해 생활비의 25배 모으기','go:log',S=>E.liquid(S)>=E.living(S)*300,S=>`${(E.liquid(S)/Math.max(1,E.living(S)*12)).toFixed(1)}배 (집은 빼고)`],['debt0','빚 하나 없이 서기','go:debt',S=>S.fw.c.nodebt>=6,S=>E.debt(S)<1?`${S.fw.c.nodebt}달째`:won(E.debt(S))+'원 남음'],['pn','연금저축에 평균 연봉 반 해치 모으기','go:as:pn',S=>(S.h.pn||0)>=S.wg*.5,S=>pct(S.h.pn||0,S.wg*.5)],['r45','교과서 마흔다섯 과 맞히기','go:book',S=>GM.right(S)>=45,S=>`${GM.right(S)}과`]],
  e:'한 선배가 묻는다. "내일 출근 안 해도 되면 뭐 할래?" 이제 그 물음에 답할 수 있는 돈이 있다.',
  q:[['한 해에 3,000만원을 쓰며 산다. 그 25배는?',['3억원','7억 5천만원','30억원'],1,'한 해 쓰는 돈을 알면 얼마를 모아야 하는지도 나온다.'],['은퇴한 첫해에 주식이 30% 빠졌다. 몇 해치 생활비를 예금에 둔 사람은?',['싼값에 주식을 팔지 않고 기다린다','어차피 똑같다'],0,'은퇴한 뒤 첫 몇 해의 하락이 가장 아프다. 팔지 않고 버틸 돈이 그래서 필요하다.'],['월급이 끊긴 뒤에도 예금만 들고 있으면 가장 조심할 것은?',['물가','이자가 너무 많은 것'],0,'물가가 해마다 3% 오르면 24년 뒤에는 같은 돈으로 절반밖에 못 산다.']]}];
 const inCh=(S,a)=>Object.keys(S.le).filter(k=>S.le[k]>0&&GM.L[k]&&a.includes(GM.L[k][0])).length;
 function init(S){S.fw={n:0,p:S.p,ok:{},st:[],t:-99,d:{},c:{auto:0,calm:0,free:0,nodebt:0,mat:0,wave:0,w0:null,i:[],s:[],tr:S.trade||0,tl:[],m0:S.tdm||0},hi:1};S.fl=S.fl||{};S.g=S.g||'m';S.alb=S.alb||[];S.met=S.met||{}}
 // 달마다 세는 것
-function month(S){const c=S.fw.c,on=FUND.some(a=>S.plan[a]>0);c.pos=S.flow.sv>0?(c.pos||0)+1:0;c.auto=on&&S.flow.sv>0?c.auto+1:on?c.auto:0;c.free=S.cl<1&&S.mrg<1?c.free+1:0;c.nodebt=S.cl+S.mrg+(S.mg?S.mg.bal:0)<1?c.nodebt+1:0;
+function month(S){const c=S.fw.c,on=FUND.some(a=>S.plan[a]>0);c.pos=S.flow.sv>0?(c.pos||0)+1:0;c.auto=on&&S.flow.sv>0?c.auto+1:on?c.auto:0;c.free=S.cl<1&&S.mrg<1?c.free+1:0;c.nodebt=E.debt(S)<1?c.nodebt+1:0;
  c.tl.push((S.trade||0)-c.tr);c.tr=S.trade||0;if(c.tl.length>12)c.tl.shift();const iv=Object.keys(S.h).some(a=>a!=='dep'&&S.h[a]>1);c.calm=iv&&c.tl.reduce((a,b)=>a+b,0)<=4?c.calm+1:0;
  c.i.push(Math.round(S.flow.in));c.s.push(Math.round(S.flow.sv));if(c.i.length>12){c.i.shift();c.s.shift()}
  c.mat=(S.tdm||0)-(c.m0||0);

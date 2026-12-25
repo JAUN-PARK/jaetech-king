@@ -56,7 +56,7 @@ function step(S,C,y,m){const j=J(S),K=S.mk,f=(v,a,b)=>clamp(v,a,b),rm=ln(E.ret(S
    c.T=c.e+.15*s.cyc*c.c;const su=(c.e-e0)*.45+(c.T-T0-(c.e-e0));w[2]+=su;S.qr.push(i);
    const R=c.q.at(-1),P=c.q.at(-5);c.ls=R<0?(P<0?0:-1):P<=0?1:R/P-1;if(held&&Math.abs(su)>.075)c.sho=su}
   c.T=c.e+.15*s.cyc*c.c;w[2]+=(c.T-c.x)*.015;                                                                 // 실적을 뒤늦게 따라가기
-  if(m===4&&c.po&&held){const dy=Math.max(0,ttm(c))*c.po/c.pr,g=S.h[a]*dy*.846;S.h.dep+=g;paid+=g;S.dvs=(S.dvs||0)+g}
+  if(m===4&&c.po&&held){const dy=Math.max(0,ttm(c))*c.po/c.pr,g=S.h[a]*dy*.846;S.h.dep+=g;paid+=g;S.dvs=(S.dvs||0)+g;if(G.TAX&&S.tx)G.TAX.add(S,'int',g/.846*.154)}
   // 특별한 일
   if(c.tr===S.p){const ok=rnd(S)<.58;const u=ok?.75+rnd(S)*.35:-1.0-rnd(S)*.4;w[3]+=u;c.e+=u*.9;c.ok=ok?1:c.ok;c.tr=0;say(S,c,ok?'마지막 임상에 성공했다. 이제 약을 팔 수 있다':'마지막 임상에 실패했다. 약효를 증명하지 못했다',ok?1:-1);if(held)C.push({t:'life',id:'c_trialr',x:{i,ok}})}
   if(s.loss&&!c.tr&&!c.ok&&S.p-c.t0>8&&rnd(S)<.035){c.tr=S.p+3;say(S,c,'석 달 뒤 마지막 임상 결과가 나온다',0);if(held)C.push({t:'life',id:'c_trial',x:{i}})}
