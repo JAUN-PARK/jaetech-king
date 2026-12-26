@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>재테크왕 · 등대항 이야기 (어림 시세)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<script>document.write('<link rel="stylesheet" href="css/'+(window.CSS&&CSS.supports('color','light-dark(#000,#fff)')?'game':'old')+'.css?1cee3361">')</script>
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="첫 월급부터 건물주, 그리고 물려주는 날까지. 실제를 본뜬 시세와 실제 뉴스 속에서 끝까지 살아 보며 배우는 재테크 게임">
+<meta name="theme-color" content="#19131b">
+<meta property="og:type" content="website"><meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="재테크왕 · 등대항 이야기"><meta property="og:description" content="첫 월급부터 건물주, 그리고 물려주는 날까지. 실제를 본뜬 시세와 실제 뉴스 속에서 끝까지 살아 보며 배우는 재테크 게임">
+<meta property="og:url" content="https://jaun-park.github.io/jaetech-king/3d/"><meta property="og:image" content="https://jaun-park.github.io/jaetech-king/3d/cover.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="apple-mobile-web-app-title" content="재테크왕 3D"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="format-detection" content="telephone=no">
+<link rel="preload" href="img/ic.webp" as="image">
+</head>
+<body>
+<section id="wake" aria-label="게임 여는 중">
+ <div><p>등대항 이야기</p><h1>재테크왕</h1>
+ <div class="buoy" aria-hidden="true"></div>
+ <p id="wakeLine" role="status">항구에 불을 켜고 있어요.</p>
+ <a href="?lite=1">가볍게 열기 · 사무실</a>
+ <noscript>게임을 하려면 자바스크립트를 켜 주세요.</noscript></div>
+</section>
+<script>
+(function(){
+ // 구형 사파리에서도 같은 저장과 첫 화면을 쓴다.
+ if(!Array.prototype.at)Object.defineProperty(Array.prototype,'at',{configurable:true,writable:true,value:function(i){
+  i=Math.trunc(Number(i))||0;return this[i<0?this.length+i:i]
+ }});
+ function slow(){
+  var lamp=document.getElementById('wakeLine');
+  if(lamp)lamp.textContent='오래 걸리면 가벼운 모드로 열어 보세요.'
+ }
+ window.addEventListener('error',slow,{once:true});
+ setTimeout(slow,6500)
+})();
+</script>
+<button id="saveAlert" data-a="vault" hidden>기기 저장 실패 · 파일로 보관</button>
+<aside id="chest" hidden role="dialog" aria-modal="true" aria-labelledby="chestTitle">
+ <article tabindex="-1"></article>
+</aside>
+<input id="restoreFile" type="file" accept=".json,application/json" hidden>
+<div id="app" class="start">
+ <section id="stage" aria-label="등대항과 내 사무실">
+  <div id="cam"><div id="room"></div></div>
+  <div id="town">
+   <div id="signs" aria-label="걸어갈 곳"></div>
+   <div id="portTools">
+    <button data-a="go:town" aria-label="등대항 길찾기"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m3 8 9-4 8 4 9-4v20l-9 4-8-4-9 4zM12 4v20m8 4v-9"/><path class="lit" d="M25 9c0 3-5 9-5 9s-5-6-5-9a5 5 0 1 1 10 0Z"/><circle cx="20" cy="9" r="1.5"/></svg><span>길찾기</span></button>
+    <button data-a="desk" aria-label="사무실 보기"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 27h26M7 27V7l13-3v23m0-16 6 2v14M11 10h1m3-1h1m-5 6h1m3-1h1m-5 6h1m3-1h1M23 16h1m-1 5h1"/></svg><span>사무실</span></button>
+    <button data-a="go:outing" aria-label="나들이와 운전"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3v17M13 6 4 18h9Zm6 2 7 10h-7"/><path class="lit" d="M3 21h26l-4 5H8z"/><path d="m3 29 4-1 5 1 5-1 6 1 6-1"/></svg><span>나들이</span></button>
+    <button id="districtLink" data-a="go:district" aria-label="등대항 수첩"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m5 6 12-2 10 3v20l-10-3-12 2zM17 4v20M8 12l6-1m-6 5 4-.5M21 9l3 1m-3 3 3 1m-3 3 3 1"/></svg><span>수첩</span></button>
+   </div>
+   <div id="steer" aria-label="움직이기. 방향키나 화면을 눌러 이동합니다."><i></i></div>
+   <div id="reach" hidden><button class="go" data-a="cancelWalk"></button></div>
+   <button id="portZoom" data-a="zoom" aria-pressed="false"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m6 16 10-10 10 10-10 10zM16 2v5m0 18v5M2 16h5m18 0h5"/><circle cx="16" cy="16" r="3.5" class="lit"/></svg><span>한눈에</span></button>
+  </div>
+  <div id="peek" aria-hidden="true"><span>‹</span> 좌우로 둘러보기 <span>›</span></div>
+  <div id="ride" aria-label="해안도로 운전">
+   <div class="roadTop"><button data-a="back">나가기</button><div><b id="routeTitle">등대 가는 길</b><div id="milestone"><i></i></div></div><button id="pauseRide" data-a="driveCmd:pause">멈춤</button></div>
+   <div id="flags" aria-live="polite"></div>
+   <div id="driveView" hidden><button data-a="driveCmd:camera">시점</button><button data-a="driveCmd:light">밤</button></div>
+   <div class="pedals">
+    <button data-steer="-1" aria-label="왼쪽으로"><i></i></button>
+    <button data-steer="0">감속</button>
+    <button data-steer="2" hidden>가속</button>
+    <button data-steer="1" aria-label="오른쪽으로"><i></i></button>
+   </div>
+   <div id="pit"><small></small><h2></h2><p></p><button class="go" data-a="driveCmd:go">출발</button><button class="go s gap" data-a="back">전시장으로</button></div>
+  </div>
+  <div id="hud"><button id="hf" data-a="go:me" aria-label="내 모습 보기" hidden></button><div class="l"><b id="date"></b><span id="who"></span></div><div class="r"><b id="net"></b><span id="chg"></span></div></div>
+  <div id="pops" aria-hidden="true"></div>
+  <p id="tick" aria-live="off"></p>
+ </section>
+ <section id="side">
+  <div id="ctl"><button id="play" data-a="play" aria-label="시간 흐르게 하기"></button><button id="spd" data-a="spd" aria-label="빠르기 바꾸기">1배</button><button id="returnPort" data-a="desk">거리로</button><button id="race" data-a="go:log"></button></div>
+  <div id="bar"><button data-a="back">뒤로</button><b id="bt"></b><span id="bm"></span></div>
+  <main id="pane" tabindex="-1"></main>
+  <nav id="portNav" aria-label="바로 가기"></nav>
+ </section>
+ <section id="home"></section>
+</div>
+<div id="veil" hidden><div id="vt"><span></span><button data-a="hold">멈추기</button></div><article id="card" role="dialog" aria-modal="true" tabindex="-1"></article></div>
+<div id="toast" role="status"></div>
+<!--JS-->
+<script src="js/data.js?1cee3361"></script>
+<script src="js/layers.js?1cee3361"></script>
+<script src="js/facts.js?1cee3361"></script>
+<script src="js/facts2.js?1cee3361"></script>
+<script src="js/engine.js?1cee3361"></script>
+<script src="js/bank.js?1cee3361"></script>
+<script src="js/tax.js?1cee3361"></script>
+<script src="js/life.js?1cee3361"></script>
+<script src="js/people.js?1cee3361"></script>
+<script src="js/history.js?1cee3361"></script>
+<script src="js/stocks.js?1cee3361"></script>
+<script src="js/learn.js?1cee3361"></script>
+<script src="js/learn2.js?1cee3361"></script>
+<script src="js/then.js?1cee3361"></script>
+<script src="js/flow.js?1cee3361"></script>
+<script src="js/late.js?1cee3361"></script>
+<script src="js/pics.js?1cee3361"></script>
+<script src="js/stage.js?1cee3361"></script>
+<script src="js/ui3.js?1cee3361"></script>
+<script src="js/ui.js?1cee3361"></script>
+<!--/JS-->
+</body>
+</html>

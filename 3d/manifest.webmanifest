@@ -1,0 +1,18 @@
+{
+  "lang": "ko",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "name": "재테크왕 · 등대항 이야기",
+  "short_name": "재테크왕 3D",
+  "display": "standalone",
+  "background_color": "#19131b",
+  "theme_color": "#19131b",
+  "icons": [
+    {
+      "src": "icon.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ]
+}
